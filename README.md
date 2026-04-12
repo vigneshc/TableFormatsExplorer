@@ -12,7 +12,7 @@ Side-by-side comparison of three modern table/storage formats through runnable P
 
 ## Intended workflow
 
-This repo is designed to be explored with a coding agent :
+This repo is for educational purposes and designed to be explored with a coding agent :
 
 1. Clone the repo and install dependencies.
 2. Open a chat.
@@ -23,6 +23,8 @@ This repo is designed to be explored with a coding agent :
 > **Rule for agents**: always use the wrappers in `table_formats_demo/` (or write code that calls their APIs) to generate outputs. Never hand-craft YAML or JSON manifests. See `AGENTS.md` for full guidance.
 
 ## Project structure
+
+All the code in this repo are coding agent generated, with very brief review by author. The repo is only meant for demo and educational purposes.
 
 ```
 table_formats_demo/
@@ -124,3 +126,6 @@ db.export_scratch("demo_output/slatedb/scratch")  # YAML per manifest version
 ## License
 
 MIT
+
+## Status
+* 
