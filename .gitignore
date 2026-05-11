@@ -1,0 +1,9 @@
+# Java build outputs
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven/Gradle output directories
+target/
+build/
