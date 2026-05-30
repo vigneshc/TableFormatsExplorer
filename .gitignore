@@ -1,3 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+
 # Java build outputs
 *.class
 *.jar
@@ -7,3 +13,4 @@
 # Maven/Gradle output directories
 target/
 build/
+demo_output/

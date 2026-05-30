@@ -51,6 +51,31 @@ See `README.md` for the full API cheat-sheet. Key points:
 - **`IcebergFormat`** (`table_formats_demo/iceberg/iceberg_format.py`) — inherits `TableFormat`; uses a local SQLite catalog; `create_branch()` creates a snapshot ref; `merge_branch()` fast-forwards (unsupported in PyIceberg 0.11 — it will return a failure result).
 - **`SlateDBFormat`** (`table_formats_demo/slatedb/slatedb_format.py`) — does **not** inherit `TableFormat` (LSM semantics differ); exposes both the common CRUD surface and the step-by-step LSM methods below.
 
+### How to answer deeper format questions
+
+When users ask follow-up questions beyond demo output, include both spec and source pointers so they can keep exploring independently.
+
+Preferred workflow:
+
+1. Start from generated artifacts in `demo_output/` and identify the exact concept (snapshot, manifest list, manifest entry, DV blob, WAL flush, compaction run, etc.).
+2. Link to the canonical format spec section.
+3. Link to upstream source code where that concept is implemented.
+4. If relevant, link to this repo's wrapper method that produced the artifact.
+
+High-value references to include:
+
+- Iceberg table spec: https://iceberg.apache.org/spec/
+- Iceberg spec source: https://github.com/apache/iceberg/blob/main/format/spec.md
+- Iceberg API package: https://github.com/apache/iceberg/tree/main/api/src/main/java/org/apache/iceberg
+- Iceberg core package: https://github.com/apache/iceberg/tree/main/core/src/main/java/org/apache/iceberg
+- Delta transaction log protocol: https://github.com/delta-io/delta/blob/master/PROTOCOL.md
+- SlateDB repository: https://github.com/slatedb/slatedb
+
+Repository-local pointers for context:
+
+- Iceberg Java demo CLI code: `iceberg-java/src/main/java/dev/tableformats/`
+- Wrapper implementations: `table_formats_demo/delta/`, `table_formats_demo/iceberg/`, `table_formats_demo/slatedb/`
+
 ### SlateDB LSM step-by-step methods
 
 | Method | What it does |

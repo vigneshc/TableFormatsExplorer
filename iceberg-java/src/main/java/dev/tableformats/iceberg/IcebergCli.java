@@ -49,6 +49,14 @@ public final class IcebergCli {
                 }
                 ops.deleteRowsWithDv(table, ids);
             }
+            case "delete-equality" -> {
+                String table = parsed.require("table");
+                List<Integer> ids = parsed.getIntList("ids");
+                if (ids.isEmpty()) {
+                    throw new IllegalArgumentException("delete-equality requires --ids 1,3");
+                }
+                ops.deleteRowsWithEquality(table, ids);
+            }
             case "inspect" -> {
                 String table = parsed.require("table");
                 int limit = parsed.getInt("limit", 20);
@@ -67,6 +75,7 @@ public final class IcebergCli {
         System.out.println("Iceberg CLI commands:");
         System.out.println("  create --table <name> --rows <n> --format-version <2|3> [--replace true|false]");
         System.out.println("  append --table <name> --rows <n>");
+        System.out.println("  delete-equality --table <name> --ids <comma-separated-ids>");
         System.out.println("  delete-dv --table <name> --ids <comma-separated-ids>");
         System.out.println("  inspect --table <name> [--limit n]");
         System.out.println("  export-scratch-java --table <name> [--output-dir path]");

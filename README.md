@@ -123,6 +123,41 @@ db.export_scratch("demo_output/slatedb/scratch")  # YAML per manifest version
 | Branching | Not supported (use clone) | Snapshot refs | Checkpoint-based clone |
 | Catalog | None (path-based) | SQL (SQLite here) | N/A |
 
+## Where to find specs and source code
+
+When you have follow-up questions after running demos, use this map to jump from generated files to authoritative docs and implementation code.
+
+### Suggested learning loop
+
+1. Run a demo and inspect files in `demo_output/<format>/` and `demo_output/<format>/scratch/`.
+2. Identify the concept you want to understand (for example: snapshot metadata, manifest list, transaction log entry, compaction output).
+3. Read the matching spec section.
+4. Check upstream source code to see how readers/writers implement that rule.
+5. Cross-check with wrapper code in this repo to see what operation generated your files.
+
+### Upstream specs
+
+- Iceberg table spec: https://iceberg.apache.org/spec/
+- Iceberg Puffin spec: https://iceberg.apache.org/puffin-spec/
+- Delta transaction log protocol: https://github.com/delta-io/delta/blob/master/PROTOCOL.md
+
+### Upstream source code
+
+- Iceberg spec source markdown: https://github.com/apache/iceberg/blob/main/format/spec.md
+- Iceberg Java API package: https://github.com/apache/iceberg/tree/main/api/src/main/java/org/apache/iceberg
+- Iceberg Java core package: https://github.com/apache/iceberg/tree/main/core/src/main/java/org/apache/iceberg
+- Delta repository: https://github.com/delta-io/delta
+- SlateDB repository: https://github.com/slatedb/slatedb
+
+### Repo-local source code (this project)
+
+- Iceberg wrapper: `table_formats_demo/iceberg/iceberg_format.py`
+- Delta wrapper: `table_formats_demo/delta/delta_format.py`
+- SlateDB wrapper: `table_formats_demo/slatedb/slatedb_format.py`
+- Java helper CLI used for Iceberg demos: `iceberg-java/src/main/java/dev/tableformats/`
+
+If you ask the agent a new question, include one artifact path from `demo_output/` and it can trace that artifact to both the relevant spec section and the implementing source code.
+
 ## License
 
 MIT

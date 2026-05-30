@@ -26,6 +26,7 @@ import org.apache.iceberg.Table;
 import org.apache.iceberg.TableProperties;
 import org.apache.iceberg.catalog.Namespace;
 import org.apache.iceberg.catalog.TableIdentifier;
+import org.apache.iceberg.data.GenericAppenderFactory;
 import org.apache.iceberg.data.GenericRecord;
 import org.apache.iceberg.data.IcebergGenerics;
 import org.apache.iceberg.data.Record;
@@ -157,6 +158,55 @@ final class IcebergTableOps {
             dvResult.deleteFiles().forEach(file ->
                     System.out.println("  DV file: " + file.path() + " records=" + file.recordCount()));
             printSnapshotSummary(table, "after-delete-dv");
+        }
+    }
+
+    void deleteRowsWithEquality(String tableName, List<Integer> ids) throws Exception {
+        try (HadoopCatalog catalog = openCatalog()) {
+            Table table = catalog.loadTable(TableIdentifier.of(DEFAULT_NAMESPACE, tableName));
+
+            org.apache.iceberg.Schema eqDeleteSchema = table.schema().select("id");
+            int[] equalityFieldIds = new int[] {1};
+
+            GenericAppenderFactory appenderFactory = new GenericAppenderFactory(
+                    table.schema(),
+                    table.spec(),
+                    equalityFieldIds,
+                    eqDeleteSchema,
+                    null);
+
+            Path tablePath = Path.of(table.location().replace("file:", ""));
+            Path dataDir = tablePath.resolve("data");
+            Files.createDirectories(dataDir);
+
+            String deleteName = "eq-delete-" + UUID.randomUUID() + ".parquet";
+            Path deletePath = dataDir.resolve(deleteName);
+
+            OutputFile outputFile = table.io().newOutputFile(deletePath.toUri().toString());
+            var encryptedOutput = table.encryption().encrypt(outputFile);
+
+            var eqWriter = appenderFactory.newEqDeleteWriter(
+                    encryptedOutput,
+                    org.apache.iceberg.FileFormat.PARQUET,
+                    null);
+
+            try {
+                for (int id : ids) {
+                    GenericRecord record = GenericRecord.create(eqDeleteSchema);
+                    record.setField("id", id);
+                    eqWriter.write(record);
+                }
+            } finally {
+                eqWriter.close();
+            }
+
+            var rowDelta = table.newRowDelta();
+            rowDelta.addDeletes(eqWriter.toDeleteFile());
+            rowDelta.commit();
+
+            System.out.println("Added equality delete file: " + eqWriter.toDeleteFile().path());
+            System.out.println("Equality IDs deleted: " + ids);
+            printSnapshotSummary(table, "after-delete-equality");
         }
     }
 
