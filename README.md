@@ -1,7 +1,7 @@
 # Table Formats Explorer
+Tool to explore different table formats. It uses the simplest (and most complete) official library for the format, and adds cli wrappers for few common operations. It also adds a description method, that prints the various metadata files in a readable format.
 
-Side-by-side comparison of three modern table/storage formats through runnable Python wrappers and agent-driven exploration.
-
+It is a complimentary tool for understanding and exploring table formats.
 ## What this repo teaches
 
 | Format | Category | Key concept |
@@ -9,6 +9,7 @@ Side-by-side comparison of three modern table/storage formats through runnable P
 | **Delta Lake** | ACID data-lake table | Transaction log (`_delta_log`) drives versioning; checkpoints compact the log |
 | **Apache Iceberg** | Analytic table format | Snapshot/manifest tree separates metadata from data; branches are snapshot refs |
 | **SlateDB** | Embedded LSM key-value store | WAL → L0 SSTs → compacted runs; every state transition is visible in manifests |
+| **LanceDB** | Local vector table/database | Versioned local `.lance` datasets with Arrow-native storage and local compaction hooks |
 
 ## Intended workflow
 
@@ -32,6 +33,7 @@ table_formats_demo/
 ├── delta/          # DeltaFormat  – wraps deltalake
 ├── iceberg/        # IcebergFormat – wraps pyiceberg with SQLite catalog
 ├── slatedb/        # SlateDBFormat – wraps slatedb (LSM-tree key-value store)
+├── lancedb/        # LanceDBFormat – wraps local lancedb tables
 └── utils/          # yaml_helpers, logging_config
 
 demos/              # Runnable end-to-end demo scripts
@@ -47,6 +49,9 @@ demo_output/        # Generated at runtime, git-ignored
   slatedb/
     users/          # SlateDB table files (wal/, manifest/, compacted/)
     scratch/        # YAML explanation files (manifest versions)
+  lancedb/
+    users.lance/    # LanceDB local table files
+    scratch/        # YAML explanation files (metadata index + table metadata)
 ```
 
 ## Setup
@@ -67,6 +72,7 @@ Each demo script creates a fresh table, runs a complete lifecycle of operations,
 uv run python demos/delta_demo.py
 uv run python demos/iceberg_demo.py
 uv run python demos/slatedb_demo.py
+uv run python demos/lancedb_demo.py
 ```
 
 Output is written to `demo_output/<format>/`. Scratch files land in `demo_output/<format>/scratch/`.
@@ -113,15 +119,28 @@ db.create_clone(clone_name="snapshot")  # zero-copy checkpoint-based clone
 db.export_scratch("demo_output/slatedb/scratch")  # YAML per manifest version
 ```
 
+### LanceDB
+```python
+from table_formats_demo.lancedb.lancedb_format import LanceDBFormat
+lance = LanceDBFormat(base_path="demo_output/lancedb", table_name="users")
+lance.create_table(initial_data=...)        # creates users.lance locally
+lance.append_data(...)                      # appends rows as new dataset version
+lance.update_data(..., condition="id = 1") # simple id-based update via table rewrite
+lance.delete_data("id = 2")                # simple id-based delete via table rewrite
+lance.perform_maintenance()                 # runs optimize/cleanup hooks if available
+lance.clone_table("demo_output/lancedb/users_clone.lance")
+lance.export_scratch("demo_output/lancedb/scratch")
+```
+
 ## Format comparison cheat-sheet
 
-| Concept | Delta Lake | Iceberg | SlateDB |
-|---------|-----------|---------|---------|
-| Versioning unit | Transaction log entry | Snapshot | Manifest |
-| Metadata format | JSON (+ Parquet checkpoint) | JSON + Avro | FlatBuffer (readable via admin API) |
-| Compaction | `optimize.compact()` | Full-table overwrite | L0 → compacted runs |
-| Branching | Not supported (use clone) | Snapshot refs | Checkpoint-based clone |
-| Catalog | None (path-based) | SQL (SQLite here) | N/A |
+| Concept | Delta Lake | Iceberg | SlateDB | LanceDB |
+|---------|-----------|---------|---------|---------|
+| Versioning unit | Transaction log entry | Snapshot | Manifest | Dataset/table version |
+| Metadata format | JSON (+ Parquet checkpoint) | JSON + Avro | FlatBuffer (readable via admin API) | Lance metadata files in table directory |
+| Compaction | `optimize.compact()` | Full-table overwrite | L0 → compacted runs | `optimize()` / cleanup hooks (when available) |
+| Branching | Not supported (use clone) | Snapshot refs | Checkpoint-based clone | Not supported (use clone) |
+| Catalog | None (path-based) | SQL (SQLite here) | N/A | Local path-based DB directory |
 
 ## Where to find specs and source code
 
